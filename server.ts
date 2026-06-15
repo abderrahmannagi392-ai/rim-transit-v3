@@ -10,7 +10,7 @@ import { initializeApp, getApps } from 'firebase-admin/app';
 dotenv.config();
 
 const app = reportExpressErrors(express());
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
