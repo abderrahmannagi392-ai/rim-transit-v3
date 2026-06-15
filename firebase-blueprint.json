@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile collection",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Auth UID" },
+        "name": { "type": "string", "description": "Full name of the passenger" },
+        "email": { "type": "string", "description": "Email address" },
+        "phone": { "type": "string", "description": "Mauritanian phone number" },
+        "role": { "type": "string", "enum": ["user", "admin", "company"], "description": "Role descriptor" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "photoURL": { "type": "string", "description": "Profile picture URL" }
+      },
+      "required": ["uid", "name", "email", "phone", "role", "createdAt"]
+    },
+    "City": {
+      "title": "City",
+      "description": "Mauritanian cities for bus routes",
+      "type": "object",
+      "properties": {
+        "name_ar": { "type": "string", "description": "City name in Arabic" },
+        "code": { "type": "string", "description": "Three letter code like NKC" }
+      },
+      "required": ["name_ar", "code"]
+    },
+    "TransportCompany": {
+      "title": "TransportCompany",
+      "description": "Transport operators companies",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Company name" },
+        "phone": { "type": "string", "description": "Contact phone" },
+        "license_number": { "type": "string", "description": "Official operator license" },
+        "rating": { "type": "number", "description": "Average user rating" },
+        "active": { "type": "boolean", "description": "Is the operator currently active" }
+      },
+      "required": ["name", "phone", "license_number", "rating", "active"]
+    },
+    "Bus": {
+      "title": "Bus",
+      "description": "Fleet of operator buses",
+      "type": "object",
+      "properties": {
+        "company_id": { "type": "string", "description": "Reference to TransportCompany document ID" },
+        "bus_number": { "type": "string", "description": "Official plate/bus identifier number" },
+        "seats_count": { "type": "integer", "description": "Total number of passenger seats" },
+        "type": { "type": "string", "enum": ["standard", "vip"], "description": "Category comfort tier" }
+      },
+      "required": ["company_id", "bus_number", "seats_count", "type"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "Intercity bus departures records",
+      "type": "object",
+      "properties": {
+        "from_city": { "type": "string", "description": "Departure city name or code" },
+        "to_city": { "type": "string", "description": "Arrival city name or code" },
+        "company_id": { "type": "string", "description": "Associated transport operator ID" },
+        "bus_id": { "type": "string", "description": "Assigned bus ID string" },
+        "departure_time": { "type": "string", "description": "Formatted time or ISO timestamp for departure" },
+        "arrival_time": { "type": "string", "description": "Formatted arrival time" },
+        "price": { "type": "number", "description": "Price per seat in Ouguiya" },
+        "available_seats": { "type": "integer", "description": "Remaining empty seats available count" },
+        "status": { "type": "string", "enum": ["active", "cancelled", "completed"], "description": "Current status of this trip" }
+      },
+      "required": ["from_city", "to_city", "company_id", "bus_id", "departure_time", "arrival_time", "price", "available_seats", "status"]
+    },
+    "Seat": {
+      "title": "Seat",
+      "description": "Individual seat allocation for a trip",
+      "type": "object",
+      "properties": {
+        "trip_id": { "type": "string", "description": "Trip ID reference" },
+        "seat_number": { "type": "string", "description": "Seat identifier (e.g. 1-A)" },
+        "is_booked": { "type": "boolean", "description": "Is this seat taken" },
+        "user_id": { "type": "string", "description": "Assigned passenger user ID reference" }
+      },
+      "required": ["trip_id", "seat_number", "is_booked"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Traveler reservation record",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "description": "UID of the booking user" },
+        "trip_id": { "type": "string", "description": "Selected Trip ID reference" },
+        "seats": { "type": "array", "description": "Array of booked seat strings" },
+        "total_price": { "type": "number", "description": "Total in Ouguiya" },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"], "description": "Ticket booking status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Booking creation date" }
+      },
+      "required": ["user_id", "trip_id", "seats", "total_price", "status", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Financial transaction ledger",
+      "type": "object",
+      "properties": {
+        "booking_id": { "type": "string", "description": "Booking ID reference" },
+        "user_id": { "type": "string", "description": "User ID references" },
+        "amount": { "type": "number", "description": "Amount transacted in Ouguiya" },
+        "method": { "type": "string", "enum": ["bankily", "card", "cash"], "description": "Payment platform used" },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"], "description": "Transaction state" }
+      },
+      "required": ["booking_id", "user_id", "amount", "method", "status"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Boarding ticket details",
+      "type": "object",
+      "properties": {
+        "booking_id": { "type": "string", "description": "Booking ID reference" },
+        "user_id": { "type": "string", "description": "User ID reference" },
+        "qr_code": { "type": "string", "description": "QR Code string data" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Ticket generation time" }
+      },
+      "required": ["booking_id", "user_id", "qr_code", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User app alerts information",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "description": "Recipient User ID" },
+        "title": { "type": "string", "description": "Alert title" },
+        "message": { "type": "string", "description": "Notification content body" },
+        "read": { "type": "boolean", "description": "Has user seen this message" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["user_id", "title", "message", "read", "createdAt"]
+    },
+    "TripSeats": {
+      "title": "TripSeats",
+      "description": "Occupied seats tracker document per trip to prevent double bookings",
+      "type": "object",
+      "properties": {
+        "trip_id": { "type": "string", "description": "Trip ID reference" },
+        "occupied": { "type": "array", "description": "Array of seat codes e.g. ['1-A', '2-C']" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated timestamp" }
+      },
+      "required": ["trip_id", "occupied", "updatedAt"]
+    },
+    "OtpCode": {
+      "title": "OtpCode",
+      "description": "Secure OTP verification code sent via Email NodeMailer",
+      "type": "object",
+      "properties": {
+        "otp": { "type": "string", "description": "Verification code (6 digits)" },
+        "uid": { "type": "string", "description": "User associated UID" },
+        "email": { "type": "string", "description": "Verified recipient email" },
+        "expiresAt": { "type": "number", "description": "Expiration time epoch milliseconds" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Verification model creation time" },
+        "used": { "type": "boolean", "description": "Usage state check flag" }
+      },
+      "required": ["otp", "uid", "email", "expiresAt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/otp_codes/{userId}": {
+      "schema": { "$ref": "OtpCode" },
+      "description": "Secure verification codes"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User profiles"
+    },
+    "/cities/{cityId}": {
+      "schema": { "$ref": "City" },
+      "description": "Collection of Mauritanian cities for routes"
+    },
+    "/transport_companies/{companyId}": {
+      "schema": { "$ref": "TransportCompany" },
+      "description": "Transit companies/operators"
+    },
+    "/buses/{busId}": {
+      "schema": { "$ref": "Bus" },
+      "description": "Available intercity buses of companies"
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "Trip" },
+      "description": "Available active trips list"
+    },
+    "/seats/{seatId}": {
+      "schema": { "$ref": "Seat" },
+      "description": "Seat reservation states on trips"
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "Booking" },
+      "description": "Booking records"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "Payment" },
+      "description": "Transaction payments records"
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "Ticket" },
+      "description": "Tickets generated"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "Notification" },
+      "description": "Notification messages"
+    },
+    "/trip_seats/{tripId}": {
+      "schema": { "$ref": "TripSeats" },
+      "description": "Booked seats mapping per trip to prevent concurrency booking clashes"
+    }
+  }
+}

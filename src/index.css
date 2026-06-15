@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-rim-green: #004824;
+  --color-rim-green-light: #006233;
+  --color-rim-gold: #fec300;
+  --color-rim-gold-dark: #775a00;
+  --color-rim-bg: #faf9f6;
+  --color-rim-dark: #1a1c1a;
+  --color-rim-gray: #e2e3df;
+  --color-rim-card: #ffffff;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-rim-bg);
+  color: var(--color-rim-dark);
+}
+
+/* Custom fade effects and utility classes */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 4px;
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #bfc9be;
+  border-radius: 10px;
+}
+
+@keyframes progressWidth {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.animate-progress {
+  animation: progressWidth 3s ease-out forwards;
+}
+
